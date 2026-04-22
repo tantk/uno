@@ -18,7 +18,6 @@ public class UnoJavaApplication {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        // TODO code application logic here
         //5 players
         ArrayList<Player> players = new ArrayList<Player>();
         Player player1 = new Player(1, "Tom");
@@ -36,13 +35,12 @@ public class UnoJavaApplication {
         //setup game by distributing 7 cards for ea players
         g.setupGame();
         g.displayGameSituation();
-        //testing play card
-        g.playRandomCard(player1);
-        g.playRandomCard(player1);
-        g.playRandomCard(player1);
-        g.playRandomCard(player1);
+
+        // play the game loop until finished
+        g.playGame();
+
+        System.out.println("--- FINAL SITUATION ---");
         g.displayGameSituation();
-        
     }
 
 }

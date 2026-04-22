@@ -55,13 +55,15 @@ public class Player {
     }
 
     public Card removeCardTo(int cardID, pileOfCards piles) {
-        int indexN = 0;
-        for (Card c : this.playerHand.cardList) {
-            int i = 0;
-            if (c.getId() == cardID) {
+        int indexN = -1;
+        for (int i = 0; i < this.playerHand.cardList.size(); i++) {
+            if (this.playerHand.cardList.get(i).getId() == cardID) {
                 indexN = i;
+                break;
             }
-            i++;
+        }
+        if (indexN == -1) {
+            throw new IllegalArgumentException("Card not found in player hand: " + cardID);
         }
         Card cardPlayed = this.playerHand.cardList.get(indexN);
         this.playerHand.cardList.remove(indexN);
