@@ -63,14 +63,16 @@ public class UNOGame {
         return gameDeck;
     }
 
-    public void playerDrawCardFromDeck(Player p) {
+    public boolean playerDrawCardFromDeck(Player p) {
         if (this.gameDeck.remainingCards() == 0) {
             reshuffleDiscardPileIntoDeck();
         }
         if (this.gameDeck.remainingCards() > 0) {
             p.drawCardFrom(this.gameDeck);
+            return true;
         } else {
             System.out.println("No more cards to draw!");
+            return false;
         }
     }
 
@@ -91,9 +93,7 @@ public class UNOGame {
     }
 
     public Card discardCard(Player p, Card c) {
-        this.discardPile.cardList.add(c);
-        p.removeCardTo(c.getId(), this.discardPile);
-        return c;
+        return p.removeCardTo(c.getId(), this.discardPile);
     }
 
     //assume draw first card from discardpile
@@ -179,6 +179,8 @@ public class UNOGame {
         changeToStarted();
         System.out.println("--- GAME STARTED ---");
 
+        int consecutivePasses = 0;
+
         while (gameStatus == GameStatus.started) {
             Player currentPlayer = playerList.get(currentPlayerIndex);
             System.out.println("Turn: " + currentPlayer.getName());
@@ -195,6 +197,7 @@ public class UNOGame {
             }
 
             if (cardToPlay != null) {
+                consecutivePasses = 0;
                 System.out.println(currentPlayer.getName() + " plays " + cardToPlay);
                 discardCard(currentPlayer, cardToPlay);
 
@@ -206,8 +209,13 @@ public class UNOGame {
 
                 // Handle special cards
                 if (cardToPlay.getType() == Card.cardType.REVERSE) {
-                    System.out.println("Reverse card played! Direction reversed.");
-                    direction *= -1;
+                    if (playerList.size() == 2) {
+                        System.out.println("Reverse card played in 2-player game! Acts as Skip. Next player is skipped.");
+                        advanceToNextPlayer();
+                    } else {
+                        System.out.println("Reverse card played! Direction reversed.");
+                        direction *= -1;
+                    }
                 } else if (cardToPlay.getType() == Card.cardType.SKIP) {
                     System.out.println("Skip card played! Next player is skipped.");
                     advanceToNextPlayer();
@@ -236,7 +244,16 @@ public class UNOGame {
 
             } else {
                 System.out.println(currentPlayer.getName() + " cannot play. Drawing a card.");
-                playerDrawCardFromDeck(currentPlayer);
+                if (!playerDrawCardFromDeck(currentPlayer)) {
+                    consecutivePasses++;
+                    if (consecutivePasses >= playerList.size()) {
+                        System.out.println("No player can play or draw. Ending game.");
+                        changeToEnded();
+                        break;
+                    }
+                } else {
+                    consecutivePasses = 0;
+                }
             }
 
             advanceToNextPlayer();
